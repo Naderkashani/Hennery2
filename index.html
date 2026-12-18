@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="description" content="بازی کارتی مرغ‌دونی، آنلاین با دوستان" />
+  <title>مرغ‌دونی 🐣</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐣</text></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🐔 مرغ‌دونی</div>
+    <div class="topbar-actions">
+      <span id="connDot" class="conn-dot" title="وضعیت اتصال"></span>
+      <button id="rulesBtn" class="ghost-btn" type="button">قوانین</button>
+      <button id="leaveBtn" class="ghost-btn hidden" type="button">خروج از اتاق</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Home -->
+    <section id="homeScreen" class="screen">
+      <div class="hero">
+        <div class="hero-emoji" aria-hidden="true">🐓 🥚 🐣</div>
+        <h1>مرغ‌دونی آنلاین</h1>
+        <p>تخم بذار، جوجه بیار، از روباه و مار بترس!<br />اولین کسی که ۳ جوجه بیاره برنده‌ست.</p>
+      </div>
+
+      <label class="field">
+        <span>اسمت چیه؟</span>
+        <input id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="مثلاً نادر" />
+      </label>
+
+      <button id="createBtn" class="primary-btn" type="button">ساخت اتاق جدید 🎲</button>
+
+      <div class="divider"><span>یا با کد وارد شو</span></div>
+
+      <div class="join-row">
+        <input id="codeInput" type="text" maxlength="10" dir="ltr" autocomplete="off"
+               autocapitalize="characters" placeholder="ABC123" aria-label="کد اتاق" />
+        <button id="joinBtn" class="secondary-btn" type="button">ورود</button>
+      </div>
+      <p class="hint">لینک دعوت رو برای دوستات بفرست تا مستقیم وارد همین اتاق بشن. ۲ تا ۶ نفر می‌تونن بازی کنن.</p>
+    </section>
+
+    <!-- Lobby -->
+    <section id="lobbyScreen" class="screen hidden">
+      <h2>اتاق <span id="lobbyCode" class="room-code" dir="ltr"></span></h2>
+      <p class="hint">این لینک رو برای دوستات بفرست:</p>
+      <div class="invite-row">
+        <input id="inviteLink" type="text" readonly dir="ltr" aria-label="لینک دعوت" />
+        <button id="copyBtn" class="secondary-btn" type="button">کپی</button>
+        <button id="shareBtn" class="secondary-btn" type="button">اشتراک‌گذاری</button>
+      </div>
+
+      <h3>بازیکن‌ها <span id="playerCount" class="muted"></span></h3>
+      <ul id="lobbyPlayers" class="player-list"></ul>
+
+      <button id="startBtn" class="primary-btn" type="button">شروع بازی 🚀</button>
+      <p id="lobbyHint" class="hint"></p>
+    </section>
+
+    <!-- Game -->
+    <section id="gameScreen" class="screen hidden">
+      <div id="turnBanner" class="turn-banner"></div>
+      <div id="scoreboard" class="scoreboard" aria-label="تخم و جوجه بازیکن‌ها"></div>
+
+      <div id="opponents" class="opponents"></div>
+
+      <div class="table-center">
+        <div class="pile"><span class="pile-emoji">🂠</span><span id="deckCount"></span><small>دسته کارت</small></div>
+        <div class="pile"><span class="pile-emoji">🥚</span><span id="eggSupply"></span><small>تخم‌های وسط</small></div>
+        <div class="pile"><span class="pile-emoji">🗑️</span><span id="discardCount"></span><small>باطل‌شده</small></div>
+      </div>
+
+      <div id="selectBanner" class="select-banner hidden"></div>
+
+      <div class="my-area">
+        <div class="my-status">
+          <span id="myName"></span>
+          <span id="myEggs" class="my-eggs"></span>
+        </div>
+        <div id="myHand" class="hand"></div>
+        <div id="actions" class="actions"></div>
+      </div>
+
+      <details class="log-box">
+        <summary>اتفاق‌های بازی</summary>
+        <ul id="gameLog"></ul>
+      </details>
+    </section>
+  </main>
+
+  <!-- Chat popups: every new message pops up at the bottom of the screen -->
+  <div id="chatPopups" class="chat-popups" aria-live="polite"></div>
+
+  <!-- Chat bar + history sheet -->
+  <div id="chatBar" class="chat-bar hidden">
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="باز کردن چت">
+      💬<span id="chatBadge" class="chat-badge hidden">۰</span>
+    </button>
+    <input id="chatInput" type="text" maxlength="240" placeholder="یه چیزی بنویس…" autocomplete="off" />
+    <button id="chatSend" class="chat-send" type="button">ارسال</button>
+  </div>
+
+  <div id="chatSheet" class="sheet hidden" role="dialog" aria-label="چت اتاق">
+    <div class="sheet-head">
+      <strong>💬 چت اتاق</strong>
+      <button id="chatClose" class="ghost-btn" type="button">بستن ✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="quick-row">
+      <button type="button" class="quick-btn">🐣</button>
+      <button type="button" class="quick-btn">🦊</button>
+      <button type="button" class="quick-btn">😂</button>
+      <button type="button" class="quick-btn">👏</button>
+      <button type="button" class="quick-btn">🔥</button>
+      <button type="button" class="quick-btn">😱</button>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
