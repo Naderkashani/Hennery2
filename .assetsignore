@@ -1,0 +1,14 @@
+node_modules
+.wrangler
+.git
+index.js
+game.js
+game.test.js
+package.json
+package-lock.json
+wrangler.jsonc
+README.md
+.gitignore
+.assetsignore
+.dev.vars*
+.env*
